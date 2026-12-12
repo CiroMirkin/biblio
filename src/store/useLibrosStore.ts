@@ -24,6 +24,9 @@ interface LibrosState {
 
   ingresarLibro: (ingreso: DatosLibro) => Promise<boolean>
 
+  darDeBaja: (nroInventario: number | string) => Promise<void>
+  reactivar: (nroInventario: number | string) => Promise<void>
+
   getUltimoNumeroInventario: () => number
   esNroInventarioExistente: (nro: string | number, options?: { nroActual?: string | number }) => { libro: LibroRegistrado | null, existente: boolean }
 }
@@ -98,6 +101,16 @@ export const useLibrosStore = create<LibrosState>((set, get) => {
 
       reemplazar({ ...libroRegistrado, fechaDePrestamo: null })
       return true
+    },
+
+    darDeBaja: async (nroInventario) => {
+      const libro = await window.electronAPI.darDeBajaLibro(nroInventario)
+      if (libro) reemplazar(libro)
+    },
+
+    reactivar: async (nroInventario) => {
+      const libro = await window.electronAPI.reactivarLibro(nroInventario)
+      if (libro) reemplazar(libro)
     },
 
     getUltimoNumeroInventario: () => {

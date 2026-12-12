@@ -52,6 +52,7 @@ export const editarDatosLibro = async (nroInventario: number, datos: Partial<Dat
             ...libroGuardadoActualmente,
             ...nuevosDatos,
             numeroInventario: numeroInventarioFinal,
+            fechaDeBaja: libroGuardadoActualmente.fechaDeBaja,
             holding: { ...libroGuardadoActualmente.holding, ...nuevosDatos.holding },
         }
 

@@ -1,4 +1,4 @@
-import { getLibros, editarDatosLibro, ingresarLibro } from './libros'
+import { getLibros, editarDatosLibro, ingresarLibro, darDeBajaLibro, reactivarLibro } from './libros'
 import {
   devolverLibro,
   getLibrosPrestadosSocio,
@@ -34,6 +34,8 @@ const librosIpcHandlers = {
   addLibroPrestado: (_: unknown, libro: Libro, fecha?: Date) => addLibroPrestado(libro, fecha),
   editarDatosLibro: (_: unknown, nroInventario: number, datos: Partial<DatosLibro & DatosPrestamo>) => editarDatosLibro(nroInventario, datos),
   ingresarLibro: (_: unknown, ingreso: DatosLibro) => ingresarLibro(ingreso),
+  darDeBajaLibro: (_: unknown, nroInventario: number | string) => darDeBajaLibro(nroInventario),
+  reactivarLibro: (_: unknown, nroInventario: number | string) => reactivarLibro(nroInventario),
 }
 
 const prestamosIpcHandlers = {
