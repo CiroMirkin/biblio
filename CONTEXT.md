@@ -28,6 +28,10 @@ _Avoid_: ejemplar MARC
 La biblioteca dueña de un libro o la que lo tiene, según el caso. Por defecto es la biblioteca configurada en los ajustes, y puede faltar si la biblioteca no tiene nombre.
 _Avoid_: branch, sucursal
 
+**Libro dado de baja**:
+Un libro que sigue en el catálogo con la fecha en que se dio de baja. No se puede prestar, no cuenta en el total ni en los disponibles y no se exporta a MARC. Solo se puede dar de baja un libro que no está prestado, y se reactiva borrando la fecha.
+_Avoid_: libro inactivo, libro eliminado
+
 ## Socios
 
 **Cuota**:
