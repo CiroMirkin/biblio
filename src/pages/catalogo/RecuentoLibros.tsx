@@ -1,8 +1,7 @@
-import { useLibrosClasificados, useLibrosStore, useSettingsStore } from "@/store"
+import { useLibrosClasificados, useSettingsStore } from "@/store"
 
 export function RecuentoLibros() {
-    const { libros } = useLibrosStore()
-    const { vencidos: librosVencidos, disponibles: librosDisponibles, prestados: librosPrestados } = useLibrosClasificados()
+    const { vencidos: librosVencidos, disponibles: librosDisponibles, prestados: librosPrestados, total } = useLibrosClasificados()
     const { numerosDeInventarioExternos } = useSettingsStore()
 
     return (
@@ -24,7 +23,7 @@ export function RecuentoLibros() {
                 }
                 <li className="mt-1">
                     <span className="font-semibold opacity-65">Total de Libros: </span>
-                    { libros.length }
+                    { total }
                 </li>
             </ul>
         </section>

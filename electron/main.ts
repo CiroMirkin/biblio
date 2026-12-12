@@ -5,6 +5,7 @@ import path from 'node:path'
 import { ipcHandlers } from './handlers/ipcHandlers'
 import { initializeDataFiles } from './utils/initializeDataFiles'
 import { migrarPrestamos } from './utils/migrarPrestamos'
+import { migrarFechaDeBaja } from './utils/migrarFechaDeBaja'
 import { registerSettingsHandlers } from './utils/registerSettingsHandlers'
 import { sincronizacionDisponible } from './utils/verificarSincronizacionDisponible'
 import { IS_DEV } from './constants'
@@ -105,6 +106,7 @@ app.whenReady().then(async () => {
   initializeDataFiles()
   // antes de abrir la ventana para que el primer acceso no cree un prestamos.xlsx vacio
   await migrarPrestamos()
+  await migrarFechaDeBaja()
   sincronizacionDisponible() // chequeo en background, cacheado, no bloquea el arranque
   createWindow()
 })

@@ -28,7 +28,7 @@ interface Params {
 }
 
 export async function excelAMrc({ outputPath, excluirSinIsbn = true, periodoDeIngreso = 'todos' }: Params): Promise<void> {
-    const libros = await getLibros()
+    const libros = (await getLibros()).filter(libro => !libro.fechaDeBaja)
 
     if (libros.length === 0) {
         console.log('No se encontraron registros validos.')

@@ -31,6 +31,20 @@ describe('clasificarLibros', () => {
         expect(vencidos).toEqual([vencidoReciente, vencidoViejo])
     })
 
+    it('Un libro dado de baja no cuenta como disponible ni en el total', () => {
+        const dadoDeBaja = { ...libro(5, 'Hamlet', null), fechaDeBaja: new Date() }
+        const { disponibles, total } = clasificarLibros([...libros, dadoDeBaja], 15)
+
+        expect(disponibles).toEqual([disponible])
+        expect(total).toBe(libros.length)
+    })
+
+    it('Un libro dado de baja sigue apareciendo en la busqueda', () => {
+        const dadoDeBaja = { ...libro(5, 'Hamlet', null), fechaDeBaja: new Date() }
+
+        expect(clasificarLibros([...libros, dadoDeBaja], 15, 'hamlet').filtrados).toEqual([dadoDeBaja])
+    })
+
     it('Sin busqueda los filtrados son los vencidos', () => {
         expect(clasificarLibros(libros, 15).filtrados).toEqual([vencidoReciente, vencidoViejo])
     })

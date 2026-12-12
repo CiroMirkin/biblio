@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   
   addLibroPrestado: (libro: Libro, fecha?: Date) => ipcRenderer.invoke('addLibroPrestado', libro, fecha),
   ingresarLibro: (ingreso: DatosLibro) => ipcRenderer.invoke('ingresarLibro', ingreso),
+  darDeBajaLibro: (nroInventario: number | string) => ipcRenderer.invoke('darDeBajaLibro', nroInventario),
+  reactivarLibro: (nroInventario: number | string) => ipcRenderer.invoke('reactivarLibro', nroInventario),
   
   getLibrosPrestadosSocio: (nroSocio: number) => ipcRenderer.invoke('getLibrosPrestadosSocio', nroSocio),
   

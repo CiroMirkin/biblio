@@ -1,4 +1,5 @@
 import { useImperativeHandle, useRef, useState, type Ref } from "react"
+import type { LibroRegistrado } from "@shared/models"
 import { cn } from "@/utils"
 import { useLibrosStore, useSettingsStore } from "@/store"
 import { InputFechaPrestamo } from "./InputFechaPrestamo"
@@ -22,7 +23,7 @@ export function FilaCargaLibro({ ref, index, disabled, onSiguiente }: Props) {
 
   const [input, setInput] = useState<InputLibro>(emptyInput)
   const [locked, setLocked] = useState(false)
-  const [enPrestamo, setEnPrestamo] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const inputRefs = useRef<Array<HTMLInputElement | null>>([])
   const fechaRef = useRef<HTMLInputElement | null>(null)
 
@@ -44,7 +45,7 @@ export function FilaCargaLibro({ ref, index, disabled, onSiguiente }: Props) {
   function handleChange(field: keyof InputLibro, value: string) {
     if (field === 'numeroInventario') {
       setLocked(false)
-      setEnPrestamo(false)
+      setError(null)
       setInput(prev => ({
         ...prev,
         numeroInventario: value,
@@ -63,10 +64,9 @@ export function FilaCargaLibro({ ref, index, disabled, onSiguiente }: Props) {
     const libro = getLibroPorInventario(nro)
     if (!libro || disabled) return
 
-    if (libro.fechaDePrestamo) {
-      setEnPrestamo(true)
-      return
-    }
+    const motivo = motivoParaNoPrestar(libro)
+    setError(motivo)
+    if (motivo) return
     completarConLibro(libro)
   }
 
@@ -80,12 +80,9 @@ export function FilaCargaLibro({ ref, index, disabled, onSiguiente }: Props) {
 
       const libro = getLibroPorInventario(nro)
 
-      if (libro?.fechaDePrestamo) {
-        setEnPrestamo(true)
-        return
-      }
-
-      setEnPrestamo(false)
+      const motivo = motivoParaNoPrestar(libro)
+      setError(motivo)
+      if (motivo) return
 
       if (libro) {
         completarConLibro(libro)
@@ -124,10 +121,10 @@ export function FilaCargaLibro({ ref, index, disabled, onSiguiente }: Props) {
         maxLength={5}
       />
 
-      {enPrestamo
+      {error
         ? (
           <span className={cn("text-lg font-semibold text-red", colTitulo, colAutor)}>
-            El libro ya está en préstamo, verificá el N° de inventario
+            { error }
           </span>
         )
         : (
@@ -167,4 +164,10 @@ export function FilaCargaLibro({ ref, index, disabled, onSiguiente }: Props) {
       }
     </div>
   )
+}
+
+function motivoParaNoPrestar(libro: LibroRegistrado | null): string | null {
+  if (libro?.fechaDePrestamo) return "El libro ya está en préstamo, verificá el N° de inventario"
+  if (libro?.fechaDeBaja) return "El libro está dado de baja"
+  return null
 }
