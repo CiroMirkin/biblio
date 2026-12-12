@@ -7,12 +7,14 @@ export interface LibrosClasificados {
   disponibles: LibroRegistrado[]
   prestados: LibroRegistrado[]
   vencidos: LibroRegistrado[]
+  /** libros del catálogo sin contar los dados de baja */
+  total: number
   // sin busqueda son los vencidos
   filtrados: LibroRegistrado[]
 }
 
 export function clasificarLibros(libros: LibroRegistrado[], limiteDeDias: number, query = ""): LibrosClasificados {
-  const disponibles = libros.filter(l => l.fechaDePrestamo == null)
+  const disponibles = libros.filter(libro => libro.fechaDePrestamo == null && !libro.fechaDeBaja)
 
   const prestados = libros.filter(l =>
     l.fechaDePrestamo != null && calcularDiasDesdePrestamo(l.fechaDePrestamo) <= limiteDeDias
@@ -25,5 +27,7 @@ export function clasificarLibros(libros: LibroRegistrado[], limiteDeDias: number
     ? buscarLibro({ libros, dato }) || []
     : vencidos
 
-  return { disponibles, prestados, vencidos, filtrados, }
+  const total = libros.filter(l => !l.fechaDeBaja).length
+
+  return { disponibles, prestados, vencidos, filtrados, total, }
 }

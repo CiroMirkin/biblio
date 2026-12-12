@@ -28,7 +28,7 @@ export function DescargarArchivoMrc() {
         <div className="flex flex-col gap-2">
             <div>
                 <h3 className="font-semibold text-lg">Descargar registros</h3>
-                <p className="opacity-50">Biblio exporta registros e items, pero sistemas como Koha solo importar registros.</p>
+                <p className="opacity-50">Biblio exporta registros e items, pero sistemas como Koha solo importar registros. <br /> <strong>Los libros dados de baja no se exportan.</strong></p>
             </div>
             <div className="my-2">
                 <Toggle

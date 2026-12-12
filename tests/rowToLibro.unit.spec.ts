@@ -61,6 +61,19 @@ describe('rowToLibro', () => {
         } as LibroRegistrado)
     })
 
+    it('Un libro sin fecha de baja no esta dado de baja', () => {
+        const row = crearRow({ 5: 'Ficciones', 6: '777777' })
+
+        expect(rowToLibro(row).fechaDeBaja).toBeNull()
+    })
+
+    it('Un libro con fecha de baja la conserva', () => {
+        const fecha = new Date('2026-12-12')
+        const row = crearRow({ 5: 'Ficciones', 6: '777777', 22: fecha })
+
+        expect(rowToLibro(row).fechaDeBaja).toEqual(fecha)
+    })
+
     it('Parsea el callNumber con prefijo desde la celda', () => {
         const row = crearRow({
             5:  'Martin Fierro',

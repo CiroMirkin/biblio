@@ -24,7 +24,10 @@ export const COLUMNAS_LIBRO = {
     dewey: 19,
     fechaDeIngreso: 20,
     literaryGenres: 21,
+    fechaDeBaja: 22,
 } as const
+
+export const ENCABEZADO_FECHA_DE_BAJA = 'Fecha de baja (22)'
 
 export const celdaLibro = (row: ExcelJS.Row, campo: keyof typeof COLUMNAS_LIBRO) =>
     row.getCell(COLUMNAS_LIBRO[campo])
@@ -36,6 +39,7 @@ export function rowToLibro(row: ExcelJS.Row): Libro {
         numeroInventario: String(celdaLibro(row, 'numeroInventario').value ?? ''),
         literaryForm: (String(celdaLibro(row, 'literaryForm').value ?? '') || undefined) as LiteraryForm | undefined,
         fechaDeIngreso: getFechaDeIngresoFromRow(row),
+        fechaDeBaja: getFechaDeBajaFromRow(row),
         literaryGenres: String(celdaLibro(row, 'literaryGenres') ?? ''),
         itemType: (String(celdaLibro(row, 'itemType').value ?? '') || undefined) as Marc21ItemType | undefined,
         authorCountry: String(celdaLibro(row, 'authorCountry') ?? ''),
@@ -67,15 +71,20 @@ export const getFechaDePrestamoFromRow = (row: ExcelJS.Row): Date | null => {
     return null
 }
 
-export const getFechaDeIngresoFromRow = (row: ExcelJS.Row): Date | null => {
-    const rawFecha = celdaLibro(row, 'fechaDeIngreso').value
+const getFechaFromRow = (row: ExcelJS.Row, campo: 'fechaDeIngreso' | 'fechaDeBaja'): Date | null => {
+    const rawFecha = celdaLibro(row, campo).value
     if (rawFecha instanceof Date) return rawFecha
     if (rawFecha) return new Date(String(rawFecha))
     return null
 }
 
+export const getFechaDeIngresoFromRow = (row: ExcelJS.Row) => getFechaFromRow(row, 'fechaDeIngreso')
+
+export const getFechaDeBajaFromRow = (row: ExcelJS.Row) => getFechaFromRow(row, 'fechaDeBaja')
+
 export const getNroDeInventarioFromRow = (row: ExcelJS.Row): string => celdaLibro(row, 'numeroInventario').value?.toString() ?? '' 
 
+/** No escribe fechaDeBaja: solo la cambian darDeBajaLibro y reactivarLibro, así editar un libro no la pisa */
 export function writeLibro(row: ExcelJS.Row, libro: Libro): void {
     if (libro.fechaDeIngreso !== undefined && libro.fechaDeIngreso !== null) {
         celdaLibro(row, 'fechaDeIngreso').value = libro.fechaDeIngreso

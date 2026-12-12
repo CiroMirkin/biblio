@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import fs from 'node:fs'
 import ExcelJS from 'exceljs'
 import { addLibroPrestado } from '../electron/handlers/prestamos/addLibroPrestado'
+import { darDeBajaLibro } from '../electron/handlers/libros'
 import { getHistorialLibro } from '../electron/handlers/historial'
 import { LIBROS_XLSX_PATH, PRESTAMOS_XLSX_PATH } from '../electron/constants'
 import { holdingVacio } from '@shared/models'
@@ -39,6 +40,15 @@ describe('addLibroPrestado (integration)', () => {
 
         const historial = await getHistorialLibro('1')
         expect(historial.map(h => h.idPrestamo)).toEqual([registrado!.idPrestamo])
+    }, 30000)
+
+    it('No presta un libro dado de baja', async () => {
+        await darDeBajaLibro(1)
+
+        const result = await addLibroPrestado(prestamo({ titulo: 'Bar del Infierno', numeroInventario: 1 }))
+
+        expect(result).toBeNull()
+        expect((await leerPrestamosDeDisco()).some(p => p.nroLibro === '1')).toBe(false)
     }, 30000)
 
     it('Da de alta en el catalogo un numero de inventario que no existe', async () => {

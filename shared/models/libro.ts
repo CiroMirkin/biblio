@@ -23,6 +23,8 @@ export interface Libro {
     literaryGenres?: LiteraryGenre
 
     fechaDeIngreso?: Date | null
+    /** null o ausente: el libro no está dado de baja */
+    fechaDeBaja?: Date | null
 
     itemType?: Marc21ItemType
     authorCountry?: string

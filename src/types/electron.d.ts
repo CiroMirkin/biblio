@@ -19,6 +19,8 @@ declare global {
       getLibros: () => Promise<LibroRegistrado[]>
       editarDatosLibro: (nroInventario: string, datos: Partial<DatosLibro>) => Promise<LibroRegistrado | null>
       ingresarLibro: (libro: DatosLibro) => Promise<Libro | null>
+      darDeBajaLibro: (nroInventario: number | string) => Promise<LibroRegistrado | null>
+      reactivarLibro: (nroInventario: number | string) => Promise<LibroRegistrado | null>
 
       addLibroPrestado: (libro: LibroRegistrado, fecha?: Date) => Promise<LibroRegistrado | null>
       

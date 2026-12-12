@@ -76,6 +76,7 @@ describe('columnas de los Excel', () => {
             dewey: 19,
             fechaDeIngreso: 20,
             literaryGenres: 21,
+            fechaDeBaja: 22,
         })
     })
 })
