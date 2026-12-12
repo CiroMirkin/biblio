@@ -20,6 +20,7 @@ export async function addLibroPrestado(libro: LibroRegistrado, fecha?: Date): Pr
     })
     return encontrado
   })
+  if (enCatalogo?.fechaDeBaja) return null
 
   const idPrestamo = randomUUID()
   const prestado = await modificarPrestamos(async ({ worksheet, writeWorkbook }) => {
