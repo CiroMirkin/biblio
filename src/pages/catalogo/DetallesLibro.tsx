@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useSettingsStore, useVistaStore } from "@/store"
 import { cn, formatFecha, formatNro, formatTitulo } from "@/utils"
 import { formatISBN } from "@shared/utils"
+import { BotonBaja } from "./BotonBaja"
 
 interface Props {
     libro: LibroRegistrado
@@ -23,6 +24,7 @@ export function DetallesLibro({ libro }: Props) {
             <AnimatePresence>
                 {expandido && (
                     <motion.div
+                    data-expandido
                     className="list-disc"
                     initial={{ opacity: 0, height: 0, }}
                     animate={{ opacity: 1, height: "auto", }}
@@ -42,12 +44,13 @@ export function DetallesLibro({ libro }: Props) {
                             }
                             { verHistorial &&
                                 <button
-                                    className="btn-secondary text-black/85 text-base pt-0.5 cursor-pointer hover:underline"
+                                    className="btn-secondary bg-accent/40 text-black/85 text-base pt-0.5 cursor-pointer hover:underline"
                                     onClick={() => verHistorialLibro(libro.numeroInventario)}
                                 >
                                     Ver historial
                                 </button>
                             }
+                            <BotonBaja libro={libro} />
                         </span>
                     </motion.div>
                 )}
@@ -59,7 +62,7 @@ export function DetallesLibro({ libro }: Props) {
                 )}
             >
                 <span className={cn("flex gap-2 font-semibold opacity-80 mt-1", expandido && "hidden")}>
-                    { nroInventario && <span className="font-normal">N° { nroInventario }</span> }
+                    { nroInventario && <span className={cn("font-normal", libro.fechaDeBaja && "opacity-75")}>N° { nroInventario }</span> }
                     { !nroInventario && <span className="font-normal">S/N</span> }
                     { literaryForm !== "Desconocido" && <span>{ literaryForm }</span> }
                     { libro.authorCountry && <span className="opacity-70">{ libro.authorCountry }</span> }
@@ -176,6 +179,11 @@ function ListaDeDatos({ libro }: { libro: LibroRegistrado }) {
             { libro.fechaDeIngreso && 
                 <li className="group flex items-center justify-start opacity-75 cursor-default">
                     Fecha de ingreso al sistema: { formatFecha(libro.fechaDeIngreso) }
+                </li>
+            }
+            { libro.fechaDeBaja &&
+                <li className="group flex items-center justify-start opacity-75 cursor-default">
+                    Fecha de baja: { formatFecha(libro.fechaDeBaja) }
                 </li>
             }
         </ul>
