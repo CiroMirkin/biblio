@@ -1,6 +1,6 @@
 # SPEC 07 — Baja de libros
 
-**Estado:** Approved, **Dependencias:** SPEC 05, **Fecha:** 2026-12-12
+**Estado:** Implemented, **Dependencias:** SPEC 05, **Fecha:** 2026-12-12
 **Objetivo:** Poder dar de baja y reactivar un libro del catálogo, guardando en `libros.xlsx` la fecha de baja, mostrando la pill "Dado de baja" en el catálogo y bloqueando su préstamo.
 
 ---
