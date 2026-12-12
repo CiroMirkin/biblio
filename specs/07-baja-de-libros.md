@@ -1,6 +1,6 @@
 # SPEC 07 — Baja de libros
 
-**Estado:** Draft, **Dependencias:** SPEC 05, **Fecha:** 2026-12-12
+**Estado:** Approved, **Dependencias:** SPEC 05, **Fecha:** 2026-12-12
 **Objetivo:** Poder dar de baja y reactivar un libro del catálogo, guardando en `libros.xlsx` la fecha de baja, mostrando la pill "Dado de baja" en el catálogo y bloqueando su préstamo.
 
 ---
@@ -12,13 +12,13 @@
 - Columna 22 "Fecha de baja (22)" en `libros.xlsx`, con la fecha en que se dio de baja. Celda vacía significa que el libro no está dado de baja.
 - Migración idempotente que escribe el encabezado de la columna 22 si falta, sin tocar filas. Se agrega también a `templates/libros.xlsx`.
 - Handlers `darDeBajaLibro(nroInventario)` y `reactivarLibro(nroInventario)` expuestos por IPC.
-- Botones "Dar de baja" y "Reactivar" en el panel expandido de `DetallesLibro`, junto a "Editar libro" y "Ver historial". Solo se muestran si el libro tiene número de inventario.
-- "Dar de baja" queda deshabilitado mientras el libro esté prestado, sin texto explicativo. "Reactivar" siempre está habilitado.
+- Botones "Dar de baja" y "Reactivar" en el panel expandido de `DetallesLibro`, como último botón después de "Editar libro" y "Ver historial". "Dar de baja" va en rojo con fondo rojo transparente y "Reactivar" en verde oscuro con fondo verde transparente. Solo se muestran si el libro tiene número de inventario.
+- "Dar de baja" queda deshabilitado mientras el libro esté prestado, con el title "Un libro en préstamo no se puede dar de baja". "Reactivar" siempre está habilitado.
 - Sin confirmación: la pill aparece al instante al dar de baja.
-- Pill "Dado de baja", gris neutro, al lado del título en `LibroDisponible` y `LibroEnPrestamo`.
+- Pill "Dado de baja", roja, en `LibroDisponible` en el lugar de "Disponible". Un libro prestado no puede estar dado de baja, así que `LibroEnPrestamo` no la muestra.
 - "Fecha de baja: dd/mm/aaaa" en la lista desplegable de `DetallesLibro`.
 - Los libros dados de baja siguen apareciendo en la búsqueda, con el mismo orden.
-- `RecuentoLibros` los excluye de "Total de libros" y de "Libros disponibles". No se muestra un conteo de bajas.
+- `RecuentoLibros` los excluye de "Total de libros" y de "Libros disponibles". No se muestra un conteo de bajas. Como un libro dado de baja nunca está prestado, tampoco aparece en "Prestados" ni en "Adeudados".
 - `FilaCargaLibro` no deja prestar un libro dado de baja y muestra en rojo "El libro está dado de baja", igual que el error de libro ya prestado. `addLibroPrestado` también lo rechaza.
 - La exportación MARC (`excelAMrc`) omite los libros dados de baja. El subtítulo de "Descargar registros" en `DescargarArchivoMrc` agrega "Los libros dados de baja no se exportan."
 - Editar un libro dado de baja no borra su fecha de baja.
@@ -27,7 +27,6 @@
 **No incluido:**
 
 - Confirmación antes de dar de baja.
-- Texto o tooltip que explique por qué "Dar de baja" está deshabilitado.
 - Toggle para incluir los libros dados de baja en la exportación MARC.
 - Cambios en la importación MARC: no lee ni escribe la baja.
 - Cambios en la sincronización desde Sheets y en la copia de los Excel. La copia incluye la columna nueva porque copia los archivos tal cual.
@@ -74,8 +73,8 @@ Handlers nuevos en `electron/handlers/libros/`:
 3. Crear `darDeBajaLibro` y `reactivarLibro` con tests de integración en `tests/darDeBajaLibro.integration.spec.ts`. Cubren: guarda la fecha del día, rechaza un libro prestado, reactivar vacía la celda y editar con `editarDatosLibro` conserva la fecha.
 4. Exponer los dos handlers en `ipcHandlers.ts`, `preload.ts` y `src/types/electron.d.ts`, y agregar las acciones `darDeBaja` y `reactivar` a `useLibrosStore`, que actualizan el libro en el estado para que la pill aparezca al instante.
 5. Rechazar en `addLibroPrestado` un libro del catálogo con `fechaDeBaja`, con un test en `tests/addLibroPrestado.integration.spec.ts`. En `FilaCargaLibro`, mostrar "El libro está dado de baja" en rojo, con el mismo mecanismo que `enPrestamo`.
-6. UI del catálogo: botones en `DetallesLibro`, "Fecha de baja" en `ListaDeDatos` y pill "Dado de baja" junto al título en `LibroDisponible` y `LibroEnPrestamo`.
-7. Excluir las bajas de `disponibles` en `clasificarLibros` y del total en `RecuentoLibros`, con un test en `tests/clasificarLibros.unit.spec.ts`. Los prestados y vencidos siguen contando.
+6. UI del catálogo: botones en `DetallesLibro`, "Fecha de baja" en `ListaDeDatos` y pill "Dado de baja" en `LibroDisponible`, en el lugar de "Disponible".
+7. Excluir las bajas de `disponibles` en `clasificarLibros` y del total en `RecuentoLibros`, con un test en `tests/clasificarLibros.unit.spec.ts`.
 8. Filtrar las bajas en `excelAMrc` y agregar el texto en `DescargarArchivoMrc`.
 9. Agregar **Libro dado de baja** a `CONTEXT.md`, en la sección Catálogo.
 
@@ -88,7 +87,7 @@ Handlers nuevos en `electron/handlers/libros/`:
 - [ ] "Dar de baja" escribe la fecha del día en la columna 22 del libro.
 - [ ] La pill "Dado de baja" aparece sin recargar la vista.
 - [ ] "Reactivar" deja vacía la columna 22 y la pill desaparece.
-- [ ] Con el libro prestado, "Dar de baja" está deshabilitado y el handler devuelve `null`.
+- [ ] Con el libro prestado, "Dar de baja" está deshabilitado, muestra el title "Un libro en préstamo no se puede dar de baja" y el handler devuelve `null`.
 - [ ] Al devolver el libro, "Dar de baja" se habilita.
 - [ ] La lista desplegable muestra "Fecha de baja: dd/mm/aaaa" solo para libros dados de baja.
 - [ ] Un libro dado de baja aparece en la búsqueda en la misma posición que antes.
@@ -111,7 +110,7 @@ Handlers nuevos en `electron/handlers/libros/`:
 - **Sí:** bloquear el préstamo de un libro dado de baja. El pedido inicial lo permitía, pero se cambió para tratarlo como el error de libro ya prestado.
 - **Sí:** no dejar dar de baja un libro prestado. Primero se devuelve.
 - **No:** confirmación antes de dar de baja. Se revierte con un clic en "Reactivar".
-- **No:** texto que explique el botón deshabilitado.
+- **Sí:** el botón deshabilitado explica el motivo con un title, sin texto visible al lado.
 - **Sí:** los dados de baja quedan fuera del total y de disponibles, sin un conteo aparte.
 - **Sí:** `writeLibro` no toca la columna 22, así la edición no la pisa por accidente.
 - **No:** toggle en la exportación MARC. Se omiten siempre y Ajustes lo avisa. Si hiciera falta exportarlos, Koha tiene `952$0` (estado retirado).
@@ -131,6 +130,6 @@ Handlers nuevos en `electron/handlers/libros/`:
 
 ## Lo que **no** está en esta spec
 
-- Confirmación al dar de baja y texto del botón deshabilitado.
+- Confirmación al dar de baja.
 - Toggle para exportar los libros dados de baja e importar la baja desde MARC.
 - Fecha de baja elegida a mano o motivo de la baja.
