@@ -1,6 +1,9 @@
 
 export type IdEnLibros = 'Código de Barras' | 'N° de Inventario'
 
+/** Hasta qué año se pueden ver las cuotas. Siempre se ven el año actual y los anteriores */
+export type AniosVisiblesDeCuotas = 'hastaAnioActual' | 'siguienteEnDiciembre'
+
 export interface Settings {
   limiteDeDias: number
   maximoLibrosEnPrestamo: number
@@ -13,6 +16,15 @@ export interface Settings {
   catalogacionSimple: boolean
   nombreBiblioteca: string
   sugerirNuevosNumerosDeInventario: boolean
+  aniosVisiblesDeCuotas: AniosVisiblesDeCuotas
+}
+
+const DICIEMBRE = 11
+
+export const anioMaximoDeCuotas = (aniosVisibles: AniosVisiblesDeCuotas, hoy = new Date()): number => {
+  const anioActual = hoy.getFullYear()
+  if (aniosVisibles === 'siguienteEnDiciembre' && hoy.getMonth() === DICIEMBRE) return anioActual + 1
+  return anioActual
 }
 
 export async function getAll(): Promise<Settings> {

@@ -1,5 +1,8 @@
 import Store from 'electron-store'
 
+/** Hasta qué año se pueden ver las cuotas. Siempre se ven el año actual y los anteriores */
+export type AniosVisiblesDeCuotas = 'hastaAnioActual' | 'siguienteEnDiciembre'
+
 export interface SettingsSchema {
   limiteDeDias: number
   maximoLibrosEnPrestamo: number
@@ -12,6 +15,7 @@ export interface SettingsSchema {
   catalogacionSimple: boolean
   nombreBiblioteca: string
   sugerirNuevosNumerosDeInventario: boolean
+  aniosVisiblesDeCuotas: AniosVisiblesDeCuotas
 }
 
 const NOMBRE_BIBLIOTECA_POR_DEFECTO = 'Biblioteca ...'
@@ -30,6 +34,7 @@ const store = new Store<SettingsSchema>({
     catalogacionSimple: { type: 'boolean' },
     nombreBiblioteca: { type: 'string', minLength: 6, maxLength: 40, },
     sugerirNuevosNumerosDeInventario: { type: 'boolean' },
+    aniosVisiblesDeCuotas: { type: 'string', enum: ['hastaAnioActual', 'siguienteEnDiciembre'] },
   },
   defaults: {
     limiteDeDias: 40,
@@ -43,6 +48,7 @@ const store = new Store<SettingsSchema>({
     catalogacionSimple: true,
     nombreBiblioteca: NOMBRE_BIBLIOTECA_POR_DEFECTO,
     sugerirNuevosNumerosDeInventario: true,
+    aniosVisiblesDeCuotas: 'hastaAnioActual',
   },
 })
 
@@ -59,6 +65,7 @@ export function getAll(): SettingsSchema {
     catalogacionSimple: store.get('catalogacionSimple'),
     nombreBiblioteca: store.get('nombreBiblioteca'),
     sugerirNuevosNumerosDeInventario: store.get('sugerirNuevosNumerosDeInventario'),
+    aniosVisiblesDeCuotas: store.get('aniosVisiblesDeCuotas'),
   }
 }
 
