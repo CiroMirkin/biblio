@@ -35,7 +35,7 @@ _Avoid_: libro inactivo, libro eliminado
 ## Socios
 
 **Cuota**:
-El pago mensual de un socio, registrado mes a mes en el calendario de cuotas de cada año. Solo se gestiona si la biblioteca tiene activada la gestión de cuotas, aunque el registro de cada año se sigue creando igual.
+El pago mensual de un socio, registrado mes a mes en el calendario de cuotas de cada año. Solo se gestiona si la biblioteca tiene activada la gestión de cuotas, aunque el registro de cada año se sigue creando igual. Se pueden ver las cuotas hasta el año actual o, según los ajustes, también las del año siguiente a partir de diciembre.
 _Avoid_: pago, mensualidad
 
 **Cuotas adeudadas**:
