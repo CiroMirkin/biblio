@@ -40,6 +40,7 @@ describe('Handlers IPC de ajustes (settings)', () => {
       catalogacionSimple: true,
       nombreBiblioteca: 'Biblioteca ...',
       sugerirNuevosNumerosDeInventario: true,
+      aniosVisiblesDeCuotas: 'hastaAnioActual',
     })
     const handler = handlers.get('settings:getAll')!
     const result = await handler()
@@ -55,6 +56,7 @@ describe('Handlers IPC de ajustes (settings)', () => {
       catalogacionSimple: true,
       nombreBiblioteca: 'Biblioteca ...',
       sugerirNuevosNumerosDeInventario: true,
+      aniosVisiblesDeCuotas: 'hastaAnioActual',
     })
     expect(mockSettings.getAll).toHaveBeenCalledOnce()
   })
