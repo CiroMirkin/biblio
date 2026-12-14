@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import { getCaracterSocio, type Calendario } from "@/models"
 import { cargarCuotasSocio } from "@/services/cargarCuotasSocio"
+import { anioMaximoDeCuotas } from "@/services/settingsService"
 import { useSettingsStore } from "./useSettingsStore"
 import { useSociosStore } from "./useSociosStore"
 
@@ -63,7 +64,11 @@ export const useCuotasStore = create<CuotasState>((set, get) => {
         },
 
         irAnioAnterior: () => irAnio(get().anio - 1),
-        irAnioSiguiente: () => irAnio(get().anio + 1),
+        irAnioSiguiente: async () => {
+            const anioMaximo = anioMaximoDeCuotas(useSettingsStore.getState().aniosVisiblesDeCuotas)
+            if (get().anio >= anioMaximo) return
+            await irAnio(get().anio + 1)
+        },
     }
 })
 

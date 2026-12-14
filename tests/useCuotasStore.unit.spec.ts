@@ -38,7 +38,7 @@ describe('useCuotasStore', () => {
         ;(globalThis as any).window = { electronAPI: { darDeBajaSocio, toggleCuota } }
         conPagosHasta(-1)
 
-        useSettingsStore.setState({ gestionDeCuotas: true, maximoDeCuotasAdeudadas: 6 })
+        useSettingsStore.setState({ gestionDeCuotas: true, maximoDeCuotasAdeudadas: 6, aniosVisiblesDeCuotas: 'hastaAnioActual' })
         useSociosStore.setState({ socios: [socio] })
         useCuotasStore.setState(cuotasInicial, true)
     })
@@ -99,5 +99,60 @@ describe('useCuotasStore', () => {
         expect(getCuotasSocio).not.toHaveBeenCalled()
         expect(darDeBajaSocio).not.toHaveBeenCalled()
         expect(useCuotasStore.getState().nroSocio).toBe(1)
+    })
+
+    describe('Años visibles de cuotas', () => {
+        const irAlSiguienteDesde = async (anio: number) => {
+            await useCuotasStore.getState().abrir(1)
+            useCuotasStore.setState({ anio })
+            getCuotasSocio.mockClear()
+            await useCuotasStore.getState().irAnioSiguiente()
+        }
+
+        it('Solo hasta el año actual no deja pasar al año siguiente, ni siquiera en diciembre', async () => {
+            vi.setSystemTime(new Date(2026, 11, 15))
+
+            await irAlSiguienteDesde(2026)
+
+            expect(getCuotasSocio).not.toHaveBeenCalled()
+            expect(useCuotasStore.getState().anio).toBe(2026)
+        })
+
+        it('Solo hasta el año actual deja avanzar desde un año anterior hasta el actual', async () => {
+            await irAlSiguienteDesde(2025)
+
+            expect(getCuotasSocio).toHaveBeenLastCalledWith(1, 2026)
+            expect(useCuotasStore.getState().anio).toBe(2026)
+        })
+
+        it('Siguiente en diciembre deja ver el año siguiente durante diciembre', async () => {
+            useSettingsStore.setState({ aniosVisiblesDeCuotas: 'siguienteEnDiciembre' })
+            vi.setSystemTime(new Date(2026, 11, 1))
+
+            await irAlSiguienteDesde(2026)
+
+            expect(getCuotasSocio).toHaveBeenLastCalledWith(1, 2027)
+            expect(useCuotasStore.getState().anio).toBe(2027)
+        })
+
+        it('Siguiente en diciembre no deja ver el año siguiente antes de diciembre', async () => {
+            useSettingsStore.setState({ aniosVisiblesDeCuotas: 'siguienteEnDiciembre' })
+            vi.setSystemTime(new Date(2026, 10, 30))
+
+            await irAlSiguienteDesde(2026)
+
+            expect(getCuotasSocio).not.toHaveBeenCalled()
+            expect(useCuotasStore.getState().anio).toBe(2026)
+        })
+
+        it('Siguiente en diciembre no deja pasar más allá del año siguiente', async () => {
+            useSettingsStore.setState({ aniosVisiblesDeCuotas: 'siguienteEnDiciembre' })
+            vi.setSystemTime(new Date(2026, 11, 15))
+
+            await irAlSiguienteDesde(2027)
+
+            expect(getCuotasSocio).not.toHaveBeenCalled()
+            expect(useCuotasStore.getState().anio).toBe(2027)
+        })
     })
 })

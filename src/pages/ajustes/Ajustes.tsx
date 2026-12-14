@@ -4,6 +4,7 @@ import { CopiarExcels } from "./CopiarExcels";
 import { MaximoDiasDelPrestamo } from "./MaximoDiasDelPrestamo";
 import { MaximoPrestamosForm } from "./MaximoPrestamosForm";
 import { MaximoDeCuotasAdeudadas } from "./MaximoDeCuotasAdeudadas";
+import { AniosVisiblesDeCuotas } from "./AniosVisiblesDeCuotas";
 import { ComoEstablecerFechaPrestamo } from "./ComoEstablecerFechaPrestamo";
 import { PrecioCuota } from "./PrecioCuotas";
 import { EstablecerUsoDeCuotas } from "./EstablecerUsoDeCuotas";
@@ -49,6 +50,7 @@ export function Ajustes() {
                                 <AjusteSubItem>
                                     <PrecioCuota />
                                     <MaximoDeCuotasAdeudadas />
+                                    <AniosVisiblesDeCuotas />
                                 </AjusteSubItem>
                             }
                         </AjusteContent>

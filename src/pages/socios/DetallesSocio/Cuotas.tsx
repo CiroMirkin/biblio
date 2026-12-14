@@ -1,6 +1,7 @@
 import { cn } from "@/utils"
 import { useState } from "react"
-import { useCuotasStore } from "@/store"
+import { useCuotasStore, useSettingsStore } from "@/store"
+import { anioMaximoDeCuotas } from "@/services/settingsService"
 import { Spinner, ChevronsLeftIcon, ChevronsRightICon } from "@/components"
 import { AnimatePresence, motion } from "motion/react"
 
@@ -8,6 +9,7 @@ export function Cuotas() {
   const { meses: mesesCuotas, anio, toggleMes, irAnioAnterior, irAnioSiguiente } = useCuotasStore()
   const [loadingIndex, setLoadingIndex] = useState<number | null>(null)
   const anioActual = new Date().getFullYear()
+  const anioMaximo = anioMaximoDeCuotas(useSettingsStore().aniosVisiblesDeCuotas)
 
   const ultimoPagoIndex = mesesCuotas.reduce((last, mes, i) => {
     const pagado = Object.values(mes)[0]
@@ -35,7 +37,7 @@ export function Cuotas() {
           >
             {mesesCuotas.map((mes, i) => {
               const [nombre, pagado] = Object.entries(mes)[0]
-              const gris = anio === anioActual ? (!pagado && i < ultimoPagoIndex) : !pagado
+              const gris = anio >= anioActual ? (!pagado && i < ultimoPagoIndex) : !pagado
               return (
                 <Mes
                   key={nombre}
@@ -66,8 +68,8 @@ export function Cuotas() {
 
         <button
           onClick={irAnioSiguiente}
-          className={cn("btn py-1", (anio >= anioActual || loadingIndex !== null) ? "opacity-35 pointer-events-none" : "")}
-          disabled={anio >= anioActual || loadingIndex !== null}
+          className={cn("btn py-1", (anio >= anioMaximo || loadingIndex !== null) ? "opacity-35 pointer-events-none" : "")}
+          disabled={anio >= anioMaximo || loadingIndex !== null}
         >
           <ChevronsRightICon />
         </button>

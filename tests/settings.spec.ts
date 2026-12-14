@@ -30,6 +30,7 @@ it('Constructor de electron-store recibe schema y defaults correctos', () => {
       catalogacionSimple: { type: 'boolean' },
       nombreBiblioteca: { type: 'string', minLength: 6, maxLength: 40, },
       sugerirNuevosNumerosDeInventario: { type: 'boolean' },
+      aniosVisiblesDeCuotas: { type: 'string', enum: ['hastaAnioActual', 'siguienteEnDiciembre'] },
     },
     defaults: {
       limiteDeDias: 40,
@@ -43,6 +44,7 @@ it('Constructor de electron-store recibe schema y defaults correctos', () => {
       catalogacionSimple: true,
       nombreBiblioteca: 'Biblioteca ...',
       sugerirNuevosNumerosDeInventario: true,
+      aniosVisiblesDeCuotas: 'hastaAnioActual',
     },
   })
 })
@@ -66,6 +68,7 @@ describe('electron/settings', () => {
       if (key === 'catalogacionSimple') return false
       if (key === 'nombreBiblioteca') return 'Biblio Rural Juance'
       if (key === 'sugerirNuevosNumerosDeInventario') return false
+      if (key === 'aniosVisiblesDeCuotas') return 'siguienteEnDiciembre'
 
       return undefined
     })
@@ -83,6 +86,7 @@ describe('electron/settings', () => {
       catalogacionSimple: false,
       nombreBiblioteca: 'Biblio Rural Juance',
       sugerirNuevosNumerosDeInventario: false,
+      aniosVisiblesDeCuotas: 'siguienteEnDiciembre',
     })
     expect(mockStoreInstance.get).toHaveBeenCalledWith('limiteDeDias')
     expect(mockStoreInstance.get).toHaveBeenCalledWith('maximoLibrosEnPrestamo')
@@ -95,6 +99,7 @@ describe('electron/settings', () => {
     expect(mockStoreInstance.get).toHaveBeenCalledWith('catalogacionSimple')
     expect(mockStoreInstance.get).toHaveBeenCalledWith('nombreBiblioteca')
     expect(mockStoreInstance.get).toHaveBeenCalledWith('sugerirNuevosNumerosDeInventario')
+    expect(mockStoreInstance.get).toHaveBeenCalledWith('aniosVisiblesDeCuotas')
   })
 
   // get() delega en store.get(key) y retorna el valor del constructor por defecto

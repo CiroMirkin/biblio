@@ -23,6 +23,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   catalogacionSimple: true,
   nombreBiblioteca: bibliotecaNombrePorDefecto,
   sugerirNuevosNumerosDeInventario: true,
+  aniosVisiblesDeCuotas: 'hastaAnioActual',
 
   inicializar: async () => {
     const settings = await settingsService.getAll()
